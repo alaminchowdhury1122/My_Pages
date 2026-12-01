@@ -75,7 +75,7 @@ main.ishome [data-w],main.ishome #rl,main.ishome #op{display:none}
 <div class="top"><h1>My Pages</h1><input id="q" type="search" placeholder="Search pages" aria-label="Search pages"></div>
 <div class="hmw"><button class="it on" id="hb"><span class="lt" style="background:var(--acc)">⌂</span><span>Home</span></button></div>
 <div id="list"></div>
-<div class="foot"><span id="cnt"></span><button class="b" id="add">Add page</button><button class="b" id="rmv">Remove page</button><button class="b" id="rs" hidden>Restore removed</button></div>
+<div class="foot"><span id="cnt"></span><button class="b" id="add">Add page</button><button class="b" id="edt">Edit page</button><button class="b" id="rmv">Remove page</button><button class="b" id="rs" hidden>Restore removed</button></div>
 </aside>
 <main class="ishome" id="mn">
 <div class="bar">
@@ -90,17 +90,17 @@ main.ishome [data-w],main.ishome #rl,main.ishome #op{display:none}
 <input id="hq" type="search" placeholder="Type to find a page" aria-label="Find a page" autocomplete="off"><div id="hr"></div></div>
 <button class="b" id="wpb">Wallpaper</button><div id="wpp"></div><input type="file" id="wf" accept="image/*" hidden></div></div>
 </main>
-<dialog id="dlg"><h3 style="margin:0 0 6px">Add a page</h3>
+<dialog id="dlg"><h3 id="dt" style="margin:0 0 6px">Add a page</h3>
 <label for="an">Name</label><input id="an" placeholder="My new app">
 <label for="au">URL</label><input id="au" placeholder="https://alaminchowdhury1122.github.io/Repo/">
-<div style="margin-top:14px;display:flex;gap:8px;justify-content:flex-end"><button class="b" id="ac">Cancel</button><button class="b on" id="as">Save page</button></div></dialog>
+<div style="margin-top:14px;display:flex;gap:8px;justify-content:flex-end"><button class="b" id="ar" hidden style="margin-right:auto">Reset to original</button><button class="b" id="ac">Cancel</button><button class="b on" id="as">Save page</button></div></dialog>
 <script>
 var USER="alaminchowdhury1122",BASE="https://"+USER+".github.io/";
 var KNOWN=[["Daily Habit Tracker",BASE+"Daily_Habit_Tracker/"],["Pomodoro",BASE+"Pomodoro/"],["Union Data",BASE+"Union_Data/Union_Data/"],["Club Hisab",BASE+"Club_hisab/"],["Night Sky",BASE+"NightSky/"],["Multi Dimension",BASE+"Multi_Dimension/"],["Love Shape",BASE+"love_shape/index1.html"],["Birthday Project",BASE+"Birthday-porject-for-Madam/"],["Love Album",BASE+"love-album/love-album/"],["Love Album 2",BASE+"love-album2/"],["Memory",BASE+"memory/"],["Meyawo",BASE+"meyawo/"],["Music Album",BASE+"music-album/"],["My Love",BASE+"my-love/"],["My Love 2",BASE+"my-love-2/"],["Portfolio For Resume",BASE+"portfolio_for_resume/"],["Secret Messenger",BASE+"secret-messenger/"]];
 var SKIP=["alaminchowdhury1122","chapter2-condition-","cursor","To_do_list"];
 var COL=["#2f5de0","#1a9e5c","#d9362f","#7a4be0","#e08a00","#0f8fa8"];
 var TXT={live:"Pages is live on GitHub",off:"Repo exists but GitHub Pages is off",missing:"Repo not found on your public GitHub",ext:"Not a github.io page"};
-var $=function(i){return document.getElementById(i)},P=[],cur=null,drag=null,ST=get("pv_status")||{},WP=get("pv_wp")||"stars";
+var $=function(i){return document.getElementById(i)},P=[],cur=null,drag=null,ST=get("pv_status")||{},WP=get("pv_wp")||"stars",EM=null;
 var WPS=[["stars","Night Sky"],["aurora","Aurora"],["sunset","Sunset"],["ocean","Deep Ocean"],["image","My Photo"]];
 function get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}
 function put(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}
@@ -114,6 +114,7 @@ function saveOrder(){put("pv_order",P.map(function(p){return p.u}))}
 function build(){P=KNOWN.map(function(k){return{n:k[0],u:k[1]}});
 (get("pv_found")||[]).concat(get("pv_custom")||[]).forEach(function(p){
 if(!has(p.u)&&SKIP.indexOf(p.r)<0&&!P.some(function(k){return p.r&&k.u.indexOf("/"+p.r+"/")>-1})){P.push(p)}});
+var ed=get("pv_edits")||{};P.forEach(function(p){p.k=p.u;var e=ed[p.u];if(e){p.n=e.n;p.u=e.u}});
 var rm=get("pv_removed")||[];P=P.filter(function(p){return rm.indexOf(p.u)<0});sortSaved();draw()}
 function summary(){var c={live:0,off:0,missing:0};P.forEach(function(p){if(c[ST[p.u]]!==undefined)c[ST[p.u]]++});
 $("rs").hidden=!(get("pv_removed")||[]).length;$("cnt").textContent=P.length+" pages · "+c.live+" live · "+c.off+" off · "+c.missing+" missing"}
@@ -193,15 +194,26 @@ L.addEventListener("dragover",function(e){var r=e.target.closest(".row");if(drag
 L.querySelectorAll(".over").forEach(function(x){x.classList.remove("over")});r.classList.add("over")});
 L.addEventListener("drop",function(e){var r=e.target.closest(".row");if(drag===null||!r)return;e.preventDefault();var d=drag;drag=null;move(d,+r.dataset.r)});
 L.addEventListener("dragend",function(){drag=null;L.querySelectorAll(".drag,.over").forEach(function(x){x.classList.remove("drag","over")})});
+L.addEventListener("dblclick",function(e){var r=e.target.closest(".row");if(r)openEdit(+r.dataset.r)});
 $("q").oninput=draw;$("menu").onclick=function(){$("side").classList.toggle("open")};
 $("rl").onclick=function(){var f=document.querySelector("iframe");if(f)f.src=f.src};
 $("op").onclick=function(){if(cur)window.open(cur,"_blank","noopener")};
 $("rmv").onclick=function(){var i=-1;P.forEach(function(p,k){if(p.u===cur)i=k});if(i<0){alert("Select a page first.");return}removePage(i)};
 $("rs").onclick=function(){put("pv_removed",[]);build();check(true)};
-$("add").onclick=function(){$("an").value="";$("au").value="";$("dlg").showModal()};
+function openEdit(i){var p=P[i];if(!p)return;EM=p.k||p.u;$("dt").textContent="Edit page";$("an").value=p.n;$("au").value=p.u;
+$("ar").hidden=!(get("pv_edits")||{})[EM];$("dlg").showModal()}
+function remap(old,nu){var o=get("pv_order")||[],x=o.indexOf(old);if(x>-1){o[x]=nu;put("pv_order",o)}
+var was=cur===old;build();if(was){cur=nu;P.forEach(function(p,k){if(p.u===nu)show(k)})}}
+function saveEdit(n,u){var old="";P.forEach(function(p){if(p.k===EM)old=p.u});
+if(P.some(function(p){return p.k!==EM&&p.u===u})){alert("Another page already uses that URL.");return}
+var E=get("pv_edits")||{};E[EM]={n:n,u:u};put("pv_edits",E);var k=EM;EM=null;$("dlg").close();remap(old,u)}
+$("ar").onclick=function(){var old="";P.forEach(function(p){if(p.k===EM)old=p.u});var E=get("pv_edits")||{},k=EM;delete E[k];put("pv_edits",E);EM=null;$("dlg").close();remap(old,k)};
+$("edt").onclick=function(){var i=-1;P.forEach(function(p,k){if(p.u===cur)i=k});if(i<0){alert("Open a page first, or double-click a page in the list.");return}openEdit(i)};
+$("add").onclick=function(){EM=null;$("dt").textContent="Add a page";$("ar").hidden=true;$("an").value="";$("au").value="";$("dlg").showModal()};
 $("ac").onclick=function(){$("dlg").close()};
 $("as").onclick=function(){var n=$("an").value.trim(),u=$("au").value.trim();
 if(!n||!/^https?:\/\//.test(u)){alert("Enter a name and a full URL starting with https://");return}
+if(EM!==null){saveEdit(n,u);return}
 var c=get("pv_custom")||[];c.push({n:n,u:u});put("pv_custom",c);$("dlg").close();build();show(P.length-1)};
 build();check(true);
 if(WP==="image"&&!get("pv_wpimg"))WP="stars";
