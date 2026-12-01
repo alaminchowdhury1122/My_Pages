@@ -62,7 +62,8 @@ dialog input{width:100%;padding:8px 10px;border:1px solid var(--line);border-rad
 <div style="margin-top:14px;display:flex;gap:8px;justify-content:flex-end"><button class="b" id="ac">Cancel</button><button class="b on" id="as">Save page</button></div></dialog>
 <script>
 var USER="alaminchowdhury1122",BASE="https://"+USER+".github.io/";
-var KNOWN=[["Daily Habit Tracker",BASE+"Daily_Habit_Tracker/"],["Pomodoro",BASE+"Pomodoro/"],["Union Data",BASE+"Union_Data/Union_Data/"],["Club Hisab",BASE+"Club_hisab/"],["To Do List",BASE+"To_do_list/"],["Night Sky",BASE+"NightSky/"],["Multi Dimension",BASE+"Multi_Dimension/"],["Love Shape",BASE+"love_shape/"],["Birthday Project",BASE+"Birthday-porject-for-Madam/"],["Profile Site",BASE+"alaminchowdhury1122/"],["Chapter 2 Condition",BASE+"chapter2-condition-/"],["Cursor",BASE+"cursor/"],["Love Album",BASE+"love-album/"],["Love Album 2",BASE+"love-album2/"],["Memory",BASE+"memory/"],["Meyawo",BASE+"meyawo/"],["Music Album",BASE+"music-album/"],["My Love",BASE+"my-love/"],["My Love 2",BASE+"my-love-2/"],["Portfolio For Resume",BASE+"portfolio_for_resume/"],["Secret Messenger",BASE+"secret-messenger/"]];
+var KNOWN=[["Daily Habit Tracker",BASE+"Daily_Habit_Tracker/"],["Pomodoro",BASE+"Pomodoro/"],["Union Data",BASE+"Union_Data/Union_Data/"],["Club Hisab",BASE+"Club_hisab/"],["Night Sky",BASE+"NightSky/"],["Multi Dimension",BASE+"Multi_Dimension/"],["Love Shape",BASE+"love_shape/index1.html"],["Birthday Project",BASE+"Birthday-porject-for-Madam/"],["Love Album",BASE+"love-album/love-album/"],["Love Album 2",BASE+"love-album2/"],["Memory",BASE+"memory/"],["Meyawo",BASE+"meyawo/"],["Music Album",BASE+"music-album/"],["My Love",BASE+"my-love/"],["My Love 2",BASE+"my-love-2/"],["Portfolio For Resume",BASE+"portfolio_for_resume/"],["Secret Messenger",BASE+"secret-messenger/"]];
+var SKIP=["alaminchowdhury1122","chapter2-condition-","cursor","To_do_list"];
 var COL=["#2f5de0","#1a9e5c","#d9362f","#7a4be0","#e08a00","#0f8fa8"];
 var TXT={live:"Pages is live on GitHub",off:"Repo exists but GitHub Pages is off",missing:"Repo not found on your public GitHub",ext:"Not a github.io page"};
 var $=function(i){return document.getElementById(i)},P=[],cur=null,drag=null,ST=get("pv_status")||{};
@@ -77,7 +78,7 @@ function sortSaved(){var o=get("pv_order")||[];P.sort(function(a,b){var x=o.inde
 function saveOrder(){put("pv_order",P.map(function(p){return p.u}))}
 function build(){P=KNOWN.map(function(k){return{n:k[0],u:k[1]}});
 (get("pv_found")||[]).concat(get("pv_custom")||[]).forEach(function(p){
-if(!has(p.u)&&!P.some(function(k){return p.r&&k.u.indexOf("/"+p.r+"/")>-1})){P.push(p)}});
+if(!has(p.u)&&SKIP.indexOf(p.r)<0&&!P.some(function(k){return p.r&&k.u.indexOf("/"+p.r+"/")>-1})){P.push(p)}});
 var rm=get("pv_removed")||[];P=P.filter(function(p){return rm.indexOf(p.u)<0});sortSaved();draw()}
 function summary(){var c={live:0,off:0,missing:0};P.forEach(function(p){if(c[ST[p.u]]!==undefined)c[ST[p.u]]++});
 $("rs").hidden=!(get("pv_removed")||[]).length;$("cnt").textContent=P.length+" pages · "+c.live+" live · "+c.off+" off · "+c.missing+" missing"}
@@ -97,7 +98,7 @@ function move(i,j){if(j<0||j>=P.length||i===j)return;var x=P.splice(i,1)[0];P.sp
 function check(quiet){
 fetch("https://api.github.com/users/"+USER+"/repos?per_page=100&sort=updated").then(function(r){return r.json()}).then(function(a){
 if(!Array.isArray(a))throw 0;var m={},f=[];
-a.forEach(function(r){m[r.name.toLowerCase()]=r;if(r.has_pages&&!r.fork&&(BASE+r.name+"/")!==location.origin+location.pathname.replace(/index\.html$/,""))f.push({n:pretty(r.name),r:r.name,u:r.name.toLowerCase()===(USER+".github.io").toLowerCase()?BASE:BASE+r.name+"/"})});
+a.forEach(function(r){m[r.name.toLowerCase()]=r;if(r.has_pages&&!r.fork&&SKIP.indexOf(r.name)<0&&(BASE+r.name+"/")!==location.origin+location.pathname.replace(/index\.html$/,""))f.push({n:pretty(r.name),r:r.name,u:r.name.toLowerCase()===(USER+".github.io").toLowerCase()?BASE:BASE+r.name+"/"})});
 put("pv_found",f);build();ST={};
 P.forEach(function(p){var r=repoOf(p.u);ST[p.u]=r===null?"ext":!m[r]?"missing":m[r].has_pages?"live":"off"});
 put("pv_status",ST);draw()}).catch(function(){
