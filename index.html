@@ -45,7 +45,7 @@ dialog input{width:100%;padding:8px 10px;border:1px solid var(--line);border-rad
 <aside id="side">
 <div class="top"><h1>My Pages</h1><input id="q" type="search" placeholder="Search pages" aria-label="Search pages"></div>
 <div id="list"></div>
-<div class="foot"><span id="cnt"></span><button class="b" id="ck">Check</button><button class="b" id="rs" hidden>Restore removed</button><button class="b" id="add">Add page</button></div>
+<div class="foot"><span id="cnt"></span><button class="b" id="add">Add page</button><button class="b" id="rmv">Remove page</button><button class="b" id="rs" hidden>Restore removed</button></div>
 </aside>
 <main>
 <div class="bar">
@@ -62,7 +62,7 @@ dialog input{width:100%;padding:8px 10px;border:1px solid var(--line);border-rad
 <div style="margin-top:14px;display:flex;gap:8px;justify-content:flex-end"><button class="b" id="ac">Cancel</button><button class="b on" id="as">Save page</button></div></dialog>
 <script>
 var USER="alaminchowdhury1122",BASE="https://"+USER+".github.io/";
-var KNOWN=[["Daily Habit Tracker",BASE+"Daily_Habit_Tracker/"],["Pomodoro",BASE+"Pomodoro/"],["Union Data",BASE+"Union_Data/Union_Data/"],["Club Hisab",BASE+"Club_hisab/"],["To Do List",BASE+"To_do_list/"],["Night Sky",BASE+"NightSky/"],["Multi Dimension",BASE+"Multi_Dimension/"],["Love Shape",BASE+"love_shape/"],["Love Shape With Sky",BASE+"love_shape_with_sky/"],["Presentation",BASE+"presentation/"],["Birthday Project",BASE+"Birthday-porject-for-Madam/"]];
+var KNOWN=[["Daily Habit Tracker",BASE+"Daily_Habit_Tracker/"],["Pomodoro",BASE+"Pomodoro/"],["Union Data",BASE+"Union_Data/Union_Data/"],["Club Hisab",BASE+"Club_hisab/"],["To Do List",BASE+"To_do_list/"],["Night Sky",BASE+"NightSky/"],["Multi Dimension",BASE+"Multi_Dimension/"],["Love Shape",BASE+"love_shape/"],["Birthday Project",BASE+"Birthday-porject-for-Madam/"],["Profile Site",BASE+"alaminchowdhury1122/"],["Chapter 2 Condition",BASE+"chapter2-condition-/"],["Cursor",BASE+"cursor/"],["Love Album",BASE+"love-album/"],["Love Album 2",BASE+"love-album2/"],["Memory",BASE+"memory/"],["Meyawo",BASE+"meyawo/"],["Music Album",BASE+"music-album/"],["My Love",BASE+"my-love/"],["My Love 2",BASE+"my-love-2/"],["Portfolio For Resume",BASE+"portfolio_for_resume/"],["Secret Messenger",BASE+"secret-messenger/"]];
 var COL=["#2f5de0","#1a9e5c","#d9362f","#7a4be0","#e08a00","#0f8fa8"];
 var TXT={live:"Pages is live on GitHub",off:"Repo exists but GitHub Pages is off",missing:"Repo not found on your public GitHub",ext:"Not a github.io page"};
 var $=function(i){return document.getElementById(i)},P=[],cur=null,drag=null,ST=get("pv_status")||{};
@@ -83,7 +83,7 @@ function summary(){var c={live:0,off:0,missing:0};P.forEach(function(p){if(c[ST[
 $("rs").hidden=!(get("pv_removed")||[]).length;$("cnt").textContent=P.length+" pages · "+c.live+" live · "+c.off+" off · "+c.missing+" missing"}
 function draw(){var q=$("q").value.toLowerCase(),h="";
 P.forEach(function(p,i){if(q&&p.n.toLowerCase().indexOf(q)<0)return;var s=ST[p.u]||"";
-h+='<div class="row" data-r="'+i+'"'+(q?'':' draggable="true"')+'><button class="it'+(cur===p.u?" on":"")+'" data-i="'+i+'"><span class="lt" style="background:'+COL[i%COL.length]+'">'+esc(p.n.charAt(0).toUpperCase())+'</span><span><span>'+esc(p.n)+'</span><small>'+esc(p.u.replace(BASE,""))+'</small></span></button><span class="dot '+s+'" title="'+(TXT[s]||"Not checked yet")+'"></span><span class="mv"><button aria-label="Move up" data-mv="-1" data-i2="'+i+'">▲</button><button aria-label="Move down" data-mv="1" data-i2="'+i+'">▼</button></span><button class="x" aria-label="Remove page" title="Remove from list" data-rm="'+i+'">✕</button></div>'});
+h+='<div class="row" data-r="'+i+'"'+(q?'':' draggable="true"')+'><button class="it'+(cur===p.u?" on":"")+'" data-i="'+i+'"><span class="lt" style="background:'+COL[i%COL.length]+'">'+esc(p.n.charAt(0).toUpperCase())+'</span><span><span>'+esc(p.n)+'</span><small>'+esc(p.u.replace(BASE,""))+'</small></span></button><span class="dot '+s+'" title="'+(TXT[s]||"Not checked yet")+'"></span></div>'});
 $("list").innerHTML=h||'<div class="empty">No page matches.</div>';summary()}
 function show(i){var p=P[i];if(!p)return;cur=p.u;$("nm").textContent=p.n;$("ur").textContent=p.u;
 $("fw").innerHTML='<iframe title="'+esc(p.n)+'" src="'+esc(p.u)+'" allow="clipboard-write"></iframe>';
@@ -94,18 +94,16 @@ var r=get("pv_removed")||[];r.push(p.u);put("pv_removed",r);put("pv_custom",(get
 if(cur===p.u){cur=null;$("nm").textContent="Pick a page";$("ur").textContent="";$("fw").innerHTML='<div class="empty">Choose a page on the left to preview it here.</div>'}
 build()}
 function move(i,j){if(j<0||j>=P.length||i===j)return;var x=P.splice(i,1)[0];P.splice(j,0,x);saveOrder();draw()}
-function check(quiet){$("ck").textContent="Checking…";
+function check(quiet){
 fetch("https://api.github.com/users/"+USER+"/repos?per_page=100&sort=updated").then(function(r){return r.json()}).then(function(a){
 if(!Array.isArray(a))throw 0;var m={},f=[];
-a.forEach(function(r){m[r.name.toLowerCase()]=r;if(r.has_pages&&!r.fork)f.push({n:pretty(r.name),r:r.name,u:r.name.toLowerCase()===(USER+".github.io").toLowerCase()?BASE:BASE+r.name+"/"})});
+a.forEach(function(r){m[r.name.toLowerCase()]=r;if(r.has_pages&&!r.fork&&(BASE+r.name+"/")!==location.origin+location.pathname.replace(/index\.html$/,""))f.push({n:pretty(r.name),r:r.name,u:r.name.toLowerCase()===(USER+".github.io").toLowerCase()?BASE:BASE+r.name+"/"})});
 put("pv_found",f);build();ST={};
 P.forEach(function(p){var r=repoOf(p.u);ST[p.u]=r===null?"ext":!m[r]?"missing":m[r].has_pages?"live":"off"});
-put("pv_status",ST);draw();$("ck").textContent="Check"}).catch(function(){
-$("ck").textContent="Check";if(!quiet)alert("GitHub API limit reached or offline. Try again in a few minutes.")})}
-document.addEventListener("click",function(e){var t=e.target.closest("[data-rm],[data-mv],[data-i],[data-w]");if(!t)return;
-if(t.dataset.rm!==undefined){removePage(+t.dataset.rm);return}
-if(t.dataset.mv){var i=+t.dataset.i2;move(i,i+ +t.dataset.mv)}
-else if(t.dataset.i!==undefined)show(+t.dataset.i);
+put("pv_status",ST);draw()}).catch(function(){
+if(!quiet)alert("GitHub API limit reached or offline. Try again in a few minutes.")})}
+document.addEventListener("click",function(e){var t=e.target.closest("[data-i],[data-w]");if(!t)return;
+if(t.dataset.i!==undefined)show(+t.dataset.i);
 else{$("fw").style.maxWidth=t.dataset.w;document.querySelectorAll("[data-w]").forEach(function(b){b.classList.toggle("on",b===t)})}});
 var L=$("list");
 L.addEventListener("dragstart",function(e){var r=e.target.closest(".row");if(!r)return;drag=+r.dataset.r;r.classList.add("drag");e.dataTransfer.effectAllowed="move";e.dataTransfer.setData("text/plain",String(drag))});
@@ -116,7 +114,7 @@ L.addEventListener("dragend",function(){drag=null;L.querySelectorAll(".drag,.ove
 $("q").oninput=draw;$("menu").onclick=function(){$("side").classList.toggle("open")};
 $("rl").onclick=function(){var f=document.querySelector("iframe");if(f)f.src=f.src};
 $("op").onclick=function(){if(cur)window.open(cur,"_blank","noopener")};
-$("ck").onclick=function(){check(false)};
+$("rmv").onclick=function(){var i=-1;P.forEach(function(p,k){if(p.u===cur)i=k});if(i<0){alert("Select a page first.");return}removePage(i)};
 $("rs").onclick=function(){put("pv_removed",[]);build();check(true)};
 $("add").onclick=function(){$("an").value="";$("au").value="";$("dlg").showModal()};
 $("ac").onclick=function(){$("dlg").close()};
