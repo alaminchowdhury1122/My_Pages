@@ -1,1 +1,100 @@
-<!-- This is my home page to place my all pages together -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>My Pages</title>
+<style>
+:root{--bg:#eef1f6;--panel:#fff;--ink:#17202e;--mute:#6b7789;--line:#dde3ec;--sel:#e4ecfd;--acc:#2f5de0}
+@media(prefers-color-scheme:dark){:root{--bg:#0f141c;--panel:#161d28;--ink:#e8edf5;--mute:#8d9ab0;--line:#253044;--sel:#1e2c49;--acc:#7099ff}}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:14px/1.45 "Segoe UI",system-ui,sans-serif;display:flex}
+aside{width:270px;flex:none;background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column}
+.top{padding:16px 14px 10px}.top h1{font-size:17px;margin:0 0 10px}
+.top input{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:inherit;font:inherit}
+#list{flex:1;overflow:auto;padding:4px 8px}
+.it{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;color:inherit;font:inherit;text-align:left;padding:9px 10px;border-radius:8px;cursor:pointer}
+.it:hover{background:var(--bg)}.it.on{background:var(--sel);color:var(--acc);font-weight:600}
+.lt{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;color:#fff;font-weight:700;flex:none}
+.it small{display:block;color:var(--mute);font-weight:400;font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:170px}
+.foot{padding:10px 14px;border-top:1px solid var(--line);display:flex;gap:8px;align-items:center}
+.foot span{color:var(--mute);font-size:12px;flex:1}
+button.b{padding:7px 11px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:inherit;font:inherit;cursor:pointer}
+button.b.on{background:var(--acc);border-color:var(--acc);color:#fff}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+main{flex:1;min-width:0;display:flex;flex-direction:column}
+.bar{display:flex;gap:8px;align-items:center;padding:10px 14px;background:var(--panel);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.bar strong{font-size:15px}.bar .u{color:var(--mute);font-size:12px;flex:1;min-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stage{flex:1;display:flex;justify-content:center;background:var(--bg);padding:12px;min-height:0}
+#fw{width:100%;max-width:100%;height:100%;background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden;transition:max-width .2s}
+iframe{width:100%;height:100%;border:0;display:block}
+.empty{margin:auto;color:var(--mute);text-align:center;padding:30px}
+dialog{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:12px;width:min(380px,92vw)}dialog::backdrop{background:#0006}
+dialog label{display:block;margin:8px 0 3px;color:var(--mute);font-size:12px}
+dialog input{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:inherit;font:inherit}
+#menu{display:none}
+@media(max-width:760px){aside{position:fixed;inset:0 auto 0 0;z-index:5;transform:translateX(-100%);transition:transform .2s}aside.open{transform:none;box-shadow:4px 0 20px #0004}#menu{display:inline-block}}
+@media(prefers-reduced-motion:reduce){aside,#fw{transition:none}}
+</style>
+</head>
+<body>
+<aside id="side">
+<div class="top"><h1>My Pages</h1><input id="q" type="search" placeholder="Search pages" aria-label="Search pages"></div>
+<div id="list"></div>
+<div class="foot"><span id="cnt"></span><button class="b" id="add">Add page</button></div>
+</aside>
+<main>
+<div class="bar">
+<button class="b" id="menu" aria-label="Show pages">☰</button>
+<strong id="nm">Pick a page</strong><span class="u" id="ur"></span>
+<button class="b on" data-w="100%">Full</button><button class="b" data-w="768px">Tablet</button><button class="b" data-w="390px">Phone</button>
+<button class="b" id="rl">Reload</button><button class="b" id="op">Open in new tab</button>
+</div>
+<div class="stage"><div id="fw"><div class="empty" id="em">Choose a page on the left to preview it here.</div></div></div>
+</main>
+<dialog id="dlg"><h3 style="margin:0 0 6px">Add a page</h3>
+<label for="an">Name</label><input id="an" placeholder="My new app">
+<label for="au">URL</label><input id="au" placeholder="https://alaminchowdhury1122.github.io/Repo/">
+<div style="margin-top:14px;display:flex;gap:8px;justify-content:flex-end"><button class="b" id="ac">Cancel</button><button class="b on" id="as">Save page</button></div></dialog>
+<script>
+var USER="alaminchowdhury1122",BASE="https://"+USER+".github.io/";
+var KNOWN=[["Daily Habit Tracker",BASE+"Daily_Habit_Tracker/"],["Pomodoro",BASE+"Pomodoro/"],["Union Data",BASE+"Union_Data/Union_Data/"],["Club Hisab",BASE+"Club_hisab/"],["To Do List",BASE+"To_do_list/"],["Night Sky",BASE+"NightSky/"],["Multi Dimension",BASE+"Multi_Dimension/"],["Love Shape",BASE+"love_shape/"],["Love Shape With Sky",BASE+"love_shape_with_sky/"],["Presentation",BASE+"presentation/"],["Birthday Project",BASE+"Birthday-porject-for-Madam/"]];
+var COL=["#2f5de0","#1a9e5c","#d9362f","#7a4be0","#e08a00","#0f8fa8"];
+var $=function(i){return document.getElementById(i)},P=[],cur=null;
+function get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}
+function put(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function slug(s){return s.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")}
+function pretty(r){return r.replace(/[_-]+/g," ").replace(/\b\w/g,function(c){return c.toUpperCase()})}
+function has(u){return P.some(function(p){return p.u===u})}
+function build(extra){P=KNOWN.map(function(k){return{n:k[0],u:k[1]}});
+(get("pv_found")||[]).concat(extra||[]).concat(get("pv_custom")||[]).forEach(function(p){
+if(!has(p.u)&&!P.some(function(k){return k.u.indexOf("/"+p.r+"/")>-1&&p.r})){P.push(p)}});
+draw()}
+function draw(){var q=$("q").value.toLowerCase(),h="";
+P.forEach(function(p,i){if(q&&p.n.toLowerCase().indexOf(q)<0)return;
+h+='<button class="it'+(cur===i?" on":"")+'" data-i="'+i+'"><span class="lt" style="background:'+COL[i%COL.length]+'">'+p.n.charAt(0).toUpperCase()+'</span><span><span>'+p.n.replace(/</g,"&lt;")+'</span><small>'+p.u.replace(BASE,"").replace(/</g,"&lt;")+'</small></span></button>'});
+$("list").innerHTML=h||'<div class="empty">No page matches.</div>';$("cnt").textContent=P.length+" pages"}
+function show(i){var p=P[i];if(!p)return;cur=i;$("nm").textContent=p.n;$("ur").textContent=p.u;
+$("fw").innerHTML='<iframe title="'+p.n.replace(/"/g,"")+'" src="'+p.u+'" allow="clipboard-write"></iframe>';
+try{history.replaceState(null,"","#"+slug(p.n))}catch(e){}
+$("side").classList.remove("open");draw()}
+function fetchRepos(){fetch("https://api.github.com/users/"+USER+"/repos?per_page=100&sort=updated").then(function(r){return r.json()}).then(function(a){
+if(!Array.isArray(a))return;var f=a.filter(function(r){return r.has_pages&&!r.fork}).map(function(r){
+return{n:pretty(r.name),r:r.name,u:r.name.toLowerCase()===(USER+".github.io").toLowerCase()?BASE:BASE+r.name+"/"}});
+put("pv_found",f);build()}).catch(function(){})}
+document.addEventListener("click",function(e){var t=e.target.closest("[data-i],[data-w]");if(!t)return;
+if(t.dataset.i!==undefined)show(+t.dataset.i);
+else{$("fw").style.maxWidth=t.dataset.w;document.querySelectorAll("[data-w]").forEach(function(b){b.classList.toggle("on",b===t)})}});
+$("q").oninput=draw;$("menu").onclick=function(){$("side").classList.toggle("open")};
+$("rl").onclick=function(){var f=document.querySelector("iframe");if(f)f.src=f.src};
+$("op").onclick=function(){if(P[cur])window.open(P[cur].u,"_blank","noopener")};
+$("add").onclick=function(){$("an").value="";$("au").value="";$("dlg").showModal()};
+$("ac").onclick=function(){$("dlg").close()};
+$("as").onclick=function(){var n=$("an").value.trim(),u=$("au").value.trim();
+if(!n||!/^https?:\/\//.test(u)){alert("Enter a name and a full URL starting with https://");return}
+var c=get("pv_custom")||[];c.push({n:n,u:u});put("pv_custom",c);$("dlg").close();build();show(P.length-1)};
+build();fetchRepos();
+var h=location.hash.slice(1);if(h){P.forEach(function(p,i){if(slug(p.n)===h)show(i)})}
+</script>
+</body>
+</html>
