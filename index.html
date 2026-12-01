@@ -16,9 +16,12 @@ aside{width:270px;flex:none;background:var(--panel);border-right:1px solid var(-
 .it{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;color:inherit;font:inherit;text-align:left;padding:9px 10px;border-radius:8px;cursor:pointer}
 .it:hover{background:var(--bg)}.it.on{background:var(--sel);color:var(--acc);font-weight:600}
 .lt{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;color:#fff;font-weight:700;flex:none}
-.it small{display:block;color:var(--mute);font-weight:400;font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:170px}
-.foot{padding:10px 14px;border-top:1px solid var(--line);display:flex;gap:8px;align-items:center}
-.foot span{color:var(--mute);font-size:12px;flex:1}
+.it small{display:block;color:var(--mute);font-weight:400;font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:125px}
+.row{display:flex;align-items:center;border-radius:8px}.row .it{flex:1;min-width:0}.row[draggable=true]{cursor:grab}.row.drag{opacity:.4}.row.over{box-shadow:inset 0 2px 0 var(--acc)}
+.dot{width:9px;height:9px;border-radius:50%;flex:none;background:#98a2b3;margin:0 4px}.dot.live{background:#1a9e5c}.dot.off{background:#e08a00}.dot.missing{background:#d9362f}
+.mv{display:flex;flex-direction:column}.mv button{border:0;background:none;color:var(--mute);cursor:pointer;font-size:9px;line-height:1;padding:3px 6px}.mv button:hover{color:var(--acc)}
+.foot{padding:10px 14px;border-top:1px solid var(--line);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.foot span{color:var(--mute);font-size:12px;flex-basis:100%}
 button.b{padding:7px 11px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:inherit;font:inherit;cursor:pointer}
 button.b.on{background:var(--acc);border-color:var(--acc);color:#fff}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
@@ -41,7 +44,7 @@ dialog input{width:100%;padding:8px 10px;border:1px solid var(--line);border-rad
 <aside id="side">
 <div class="top"><h1>My Pages</h1><input id="q" type="search" placeholder="Search pages" aria-label="Search pages"></div>
 <div id="list"></div>
-<div class="foot"><span id="cnt"></span><button class="b" id="add">Add page</button></div>
+<div class="foot"><span id="cnt"></span><button class="b" id="ck">Check</button><button class="b" id="add">Add page</button></div>
 </aside>
 <main>
 <div class="bar">
@@ -60,40 +63,60 @@ dialog input{width:100%;padding:8px 10px;border:1px solid var(--line);border-rad
 var USER="alaminchowdhury1122",BASE="https://"+USER+".github.io/";
 var KNOWN=[["Daily Habit Tracker",BASE+"Daily_Habit_Tracker/"],["Pomodoro",BASE+"Pomodoro/"],["Union Data",BASE+"Union_Data/Union_Data/"],["Club Hisab",BASE+"Club_hisab/"],["To Do List",BASE+"To_do_list/"],["Night Sky",BASE+"NightSky/"],["Multi Dimension",BASE+"Multi_Dimension/"],["Love Shape",BASE+"love_shape/"],["Love Shape With Sky",BASE+"love_shape_with_sky/"],["Presentation",BASE+"presentation/"],["Birthday Project",BASE+"Birthday-porject-for-Madam/"]];
 var COL=["#2f5de0","#1a9e5c","#d9362f","#7a4be0","#e08a00","#0f8fa8"];
-var $=function(i){return document.getElementById(i)},P=[],cur=null;
+var TXT={live:"Pages is live on GitHub",off:"Repo exists but GitHub Pages is off",missing:"Repo not found on your public GitHub",ext:"Not a github.io page"};
+var $=function(i){return document.getElementById(i)},P=[],cur=null,drag=null,ST=get("pv_status")||{};
 function get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}
 function put(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 function slug(s){return s.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")}
 function pretty(r){return r.replace(/[_-]+/g," ").replace(/\b\w/g,function(c){return c.toUpperCase()})}
+function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;")}
 function has(u){return P.some(function(p){return p.u===u})}
-function build(extra){P=KNOWN.map(function(k){return{n:k[0],u:k[1]}});
-(get("pv_found")||[]).concat(extra||[]).concat(get("pv_custom")||[]).forEach(function(p){
-if(!has(p.u)&&!P.some(function(k){return k.u.indexOf("/"+p.r+"/")>-1&&p.r})){P.push(p)}});
-draw()}
+function repoOf(u){if(u.indexOf(BASE)!==0)return null;var s=u.slice(BASE.length).split("/")[0];return s?s.toLowerCase():(USER+".github.io").toLowerCase()}
+function sortSaved(){var o=get("pv_order")||[];P.sort(function(a,b){var x=o.indexOf(a.u),y=o.indexOf(b.u);return(x<0?999:x)-(y<0?999:y)})}
+function saveOrder(){put("pv_order",P.map(function(p){return p.u}))}
+function build(){P=KNOWN.map(function(k){return{n:k[0],u:k[1]}});
+(get("pv_found")||[]).concat(get("pv_custom")||[]).forEach(function(p){
+if(!has(p.u)&&!P.some(function(k){return p.r&&k.u.indexOf("/"+p.r+"/")>-1})){P.push(p)}});
+sortSaved();draw()}
+function summary(){var c={live:0,off:0,missing:0};P.forEach(function(p){if(c[ST[p.u]]!==undefined)c[ST[p.u]]++});
+$("cnt").textContent=P.length+" pages · "+c.live+" live · "+c.off+" off · "+c.missing+" missing"}
 function draw(){var q=$("q").value.toLowerCase(),h="";
-P.forEach(function(p,i){if(q&&p.n.toLowerCase().indexOf(q)<0)return;
-h+='<button class="it'+(cur===i?" on":"")+'" data-i="'+i+'"><span class="lt" style="background:'+COL[i%COL.length]+'">'+p.n.charAt(0).toUpperCase()+'</span><span><span>'+p.n.replace(/</g,"&lt;")+'</span><small>'+p.u.replace(BASE,"").replace(/</g,"&lt;")+'</small></span></button>'});
-$("list").innerHTML=h||'<div class="empty">No page matches.</div>';$("cnt").textContent=P.length+" pages"}
-function show(i){var p=P[i];if(!p)return;cur=i;$("nm").textContent=p.n;$("ur").textContent=p.u;
-$("fw").innerHTML='<iframe title="'+p.n.replace(/"/g,"")+'" src="'+p.u+'" allow="clipboard-write"></iframe>';
+P.forEach(function(p,i){if(q&&p.n.toLowerCase().indexOf(q)<0)return;var s=ST[p.u]||"";
+h+='<div class="row" data-r="'+i+'"'+(q?'':' draggable="true"')+'><button class="it'+(cur===p.u?" on":"")+'" data-i="'+i+'"><span class="lt" style="background:'+COL[i%COL.length]+'">'+esc(p.n.charAt(0).toUpperCase())+'</span><span><span>'+esc(p.n)+'</span><small>'+esc(p.u.replace(BASE,""))+'</small></span></button><span class="dot '+s+'" title="'+(TXT[s]||"Not checked yet")+'"></span><span class="mv"><button aria-label="Move up" data-mv="-1" data-i2="'+i+'">▲</button><button aria-label="Move down" data-mv="1" data-i2="'+i+'">▼</button></span></div>'});
+$("list").innerHTML=h||'<div class="empty">No page matches.</div>';summary()}
+function show(i){var p=P[i];if(!p)return;cur=p.u;$("nm").textContent=p.n;$("ur").textContent=p.u;
+$("fw").innerHTML='<iframe title="'+esc(p.n)+'" src="'+esc(p.u)+'" allow="clipboard-write"></iframe>';
 try{history.replaceState(null,"","#"+slug(p.n))}catch(e){}
 $("side").classList.remove("open");draw()}
-function fetchRepos(){fetch("https://api.github.com/users/"+USER+"/repos?per_page=100&sort=updated").then(function(r){return r.json()}).then(function(a){
-if(!Array.isArray(a))return;var f=a.filter(function(r){return r.has_pages&&!r.fork}).map(function(r){
-return{n:pretty(r.name),r:r.name,u:r.name.toLowerCase()===(USER+".github.io").toLowerCase()?BASE:BASE+r.name+"/"}});
-put("pv_found",f);build()}).catch(function(){})}
-document.addEventListener("click",function(e){var t=e.target.closest("[data-i],[data-w]");if(!t)return;
-if(t.dataset.i!==undefined)show(+t.dataset.i);
+function move(i,j){if(j<0||j>=P.length||i===j)return;var x=P.splice(i,1)[0];P.splice(j,0,x);saveOrder();draw()}
+function check(quiet){$("ck").textContent="Checking…";
+fetch("https://api.github.com/users/"+USER+"/repos?per_page=100&sort=updated").then(function(r){return r.json()}).then(function(a){
+if(!Array.isArray(a))throw 0;var m={},f=[];
+a.forEach(function(r){m[r.name.toLowerCase()]=r;if(r.has_pages&&!r.fork)f.push({n:pretty(r.name),r:r.name,u:r.name.toLowerCase()===(USER+".github.io").toLowerCase()?BASE:BASE+r.name+"/"})});
+put("pv_found",f);build();ST={};
+P.forEach(function(p){var r=repoOf(p.u);ST[p.u]=r===null?"ext":!m[r]?"missing":m[r].has_pages?"live":"off"});
+put("pv_status",ST);draw();$("ck").textContent="Check"}).catch(function(){
+$("ck").textContent="Check";if(!quiet)alert("GitHub API limit reached or offline. Try again in a few minutes.")})}
+document.addEventListener("click",function(e){var t=e.target.closest("[data-mv],[data-i],[data-w]");if(!t)return;
+if(t.dataset.mv){var i=+t.dataset.i2;move(i,i+ +t.dataset.mv)}
+else if(t.dataset.i!==undefined)show(+t.dataset.i);
 else{$("fw").style.maxWidth=t.dataset.w;document.querySelectorAll("[data-w]").forEach(function(b){b.classList.toggle("on",b===t)})}});
+var L=$("list");
+L.addEventListener("dragstart",function(e){var r=e.target.closest(".row");if(!r)return;drag=+r.dataset.r;r.classList.add("drag");e.dataTransfer.effectAllowed="move";e.dataTransfer.setData("text/plain",String(drag))});
+L.addEventListener("dragover",function(e){var r=e.target.closest(".row");if(drag===null||!r)return;e.preventDefault();
+L.querySelectorAll(".over").forEach(function(x){x.classList.remove("over")});r.classList.add("over")});
+L.addEventListener("drop",function(e){var r=e.target.closest(".row");if(drag===null||!r)return;e.preventDefault();var d=drag;drag=null;move(d,+r.dataset.r)});
+L.addEventListener("dragend",function(){drag=null;L.querySelectorAll(".drag,.over").forEach(function(x){x.classList.remove("drag","over")})});
 $("q").oninput=draw;$("menu").onclick=function(){$("side").classList.toggle("open")};
 $("rl").onclick=function(){var f=document.querySelector("iframe");if(f)f.src=f.src};
-$("op").onclick=function(){if(P[cur])window.open(P[cur].u,"_blank","noopener")};
+$("op").onclick=function(){if(cur)window.open(cur,"_blank","noopener")};
+$("ck").onclick=function(){check(false)};
 $("add").onclick=function(){$("an").value="";$("au").value="";$("dlg").showModal()};
 $("ac").onclick=function(){$("dlg").close()};
 $("as").onclick=function(){var n=$("an").value.trim(),u=$("au").value.trim();
 if(!n||!/^https?:\/\//.test(u)){alert("Enter a name and a full URL starting with https://");return}
 var c=get("pv_custom")||[];c.push({n:n,u:u});put("pv_custom",c);$("dlg").close();build();show(P.length-1)};
-build();fetchRepos();
+build();check(true);
 var h=location.hash.slice(1);if(h){P.forEach(function(p,i){if(slug(p.n)===h)show(i)})}
 </script>
 </body>
